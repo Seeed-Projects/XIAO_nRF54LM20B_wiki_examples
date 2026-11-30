@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * XIAO nRF54LM20B adaptation of the Zigbee R23 network coordinator sample.
+ * See light_bulb/boards/xiao_nrf54lm20b_nrf54lm20b_cpuapp.overlay for the
+ * rationale: the board already exposes LEDs, PWM LEDs, button0 and the
+ * 802.15.4 radio, so only the Zigbee timer assignment is needed.
+ */
+/ {
+	chosen {
+		ncs,zigbee-timer = &timer20;
+	};
+};
+
+&timer20 {
+	status = "okay";
+};
+
+/* The Zigbee demo does not use the onboard IMU. Disable its eager driver
+ * initialization so a missing/unpowered sensor cannot emit the misleading
+ * "Failed to initialize chip" message before the Zephyr boot banner.
+ */
+&lsm6ds3tr_c {
+	status = "disabled";
+};
+
+/*
+ * The XIAO nRF54LM20B board disables Partition Manager (fixed flash layout).
+ * ZBOSS NVRAM requires dedicated fixed-partition nodes when Partition Manager
+ * is off. Appended in the free 96 KB after `storage` (0x1e5000):
+ *   zboss_nvram:          32 KB @ 0x1e5000  (2 pages x 16 KB)
+ *   zboss_product_config:  4 KB @ 0x1ed000
+ */
+&cpuapp_rram {
+	partitions {
+		zboss_nvram: partition@1e5000 {
+			label = "zboss_nvram";
+			reg = <0x1e5000 DT_SIZE_K(32)>;
+		};
+		zboss_product_config: partition@1ed000 {
+			label = "zboss_product_config";
+			reg = <0x1ed000 DT_SIZE_K(4)>;
+		};
+	};
+};

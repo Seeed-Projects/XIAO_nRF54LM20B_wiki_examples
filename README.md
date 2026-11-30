@@ -2,7 +2,7 @@
 
 Companion example code for the **Seeed Studio XIAO nRF54LM20B** and **XIAO nRF54LM20B Sense**, paired with the [wiki](https://wiki.seeedstudio.com/xiao_nrf54lm20b_pin_multiplexing/).
 
-Each example is self-contained. Most are [PlatformIO](https://platformio.org/) projects built on the **Zephyr RTOS** framework; a few (`12_NFC`, `13_matter`) are stock Nordic Connect SDK (NCS / `west`) samples lightly adapted for the board.
+Each example is self-contained. Most are [PlatformIO](https://platformio.org/) projects built on the **Zephyr RTOS** framework; a few (`12_NFC`, `13_matter`, `15_zigbee`) are stock Nordic Connect SDK (NCS / `west`) samples lightly adapted for the board.
 
 ## Hardware
 
@@ -51,6 +51,9 @@ The board ships with a **MCUboot + firmware loader** setup. Application images a
 | `13_matter/template_1` | Matter template (NCS sample) |
 | `13_matter/coprocessor_1` | Thread co-processor (NCS sample) |
 | `14_micropython` | Pre-built signed MicroPython image + cross-platform USB DFU flashing scripts and board test console (no build required) |
+| `15_zigbee/network_coordinator` | Zigbee R23 network coordinator (ZC) — forms the Zigbee network (NCS sample) |
+| `15_zigbee/light_bulb` | Zigbee R23 dimmable bulb (ZR) — PWM LED, On/Off + Level Control (NCS sample) |
+| `15_zigbee/light_switch` | Zigbee R23 light switch (ZED) — B0 toggle/dim, discovers and binds the bulb (NCS sample) |
 
 Open a folder in VS Code with the PlatformIO extension, or run `pio run` inside it, to build.
 

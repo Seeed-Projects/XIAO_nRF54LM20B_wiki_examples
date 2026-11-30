@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * XIAO nRF54LM20B adaptation of the Zigbee R23 light bulb sample.
+ *
+ * Unlike the nrf54l15 DK overlay, the LM20B board DTS already defines:
+ *   - gpio-leds:  red(gpio1.22) / blue(gpio1.23) / green(gpio1.24), active-low
+ *   - pwm-leds:   pwm_led0/1/2 on &pwm20 channels 0/1/2 (inverted polarity)
+ *   - gpio-keys:  button0 = B0 (gpio0.09, active-low pull-up)
+ *   - &uart20 / &pwm20 already enabled with pinctrl
+ *   - IEEE 802.15.4 radio enabled (zephyr,ieee802154)
+ * So here we only need to assign the Zigbee stack timer. The rram/sram reg
+ * override from the nrf54l15 overlay is intentionally NOT applied — the LM20B
+ * board carries its own RRAM partition table (mcuboot / slot0 / slot1 / storage)
+ * and resizing cpuapp_rram would break it.
+ */
+/ {
+	chosen {
+		ncs,zigbee-timer = &timer20;
+	};
+};
+
+&timer20 {
+	status = "okay";
+};
+
+/* Not used by this sample; avoids a misleading sensor initialization error. */
+&lsm6ds3tr_c {
+	status = "disabled";
+};
+
+/*
+ * The XIAO nRF54LM20B board disables Partition Manager (fixed flash layout)
+ * and its RRAM table below defines mcuboot / slot0 / slot1 / storage only.
+ * ZBOSS NVRAM expects two dedicated fixed-partition nodes when Partition
+ * Manager is off (see ncs-zigbee subsys/osif/zb_nrf_nvram.c). We append them
+ * in the free 96 KB after `storage` (0x1e1000 + 16 KB = 0x1e5000).
+ *
+ *   zboss_nvram:          32 KB @ 0x1e5000  (2 pages x 16 KB; page size must
+ *                         stay a multiple of 0x1000)
+ *   zboss_product_config:  4 KB @ 0x1ed000
+ *
+ * Sizes follow the add-on's own values for non-nRF52833 SoCs
+ * (PM_PARTITION_SIZE_ZBOSS_NVRAM = 0x8000, ..._PRODUCT_CONFIG = 0x1000).
+ */
+&cpuapp_rram {
+	partitions {
+		zboss_nvram: partition@1e5000 {
+			label = "zboss_nvram";
+			reg = <0x1e5000 DT_SIZE_K(32)>;
+		};
+		zboss_product_config: partition@1ed000 {
+			label = "zboss_product_config";
+			reg = <0x1ed000 DT_SIZE_K(4)>;
+		};
+	};
+};
